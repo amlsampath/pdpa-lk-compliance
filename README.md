@@ -25,11 +25,11 @@ Works on any language or framework: it reads schemas, code, config, SDKs and doc
 
 **Personal (all projects):**
 ```bash
-git clone https://github.com/<your-user>/pdpa-lk-compliance ~/.claude/skills/pdpa-lk-compliance
+git clone https://github.com/amlsampath/pdpa-lk-compliance ~/.claude/skills/pdpa-lk-compliance
 ```
 **Single project:**
 ```bash
-git clone https://github.com/<your-user>/pdpa-lk-compliance .claude/skills/pdpa-lk-compliance
+git clone https://github.com/amlsampath/pdpa-lk-compliance .claude/skills/pdpa-lk-compliance
 ```
 
 ## Use
