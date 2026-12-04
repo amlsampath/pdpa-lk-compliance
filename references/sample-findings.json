@@ -1,0 +1,19 @@
+{"project":"Demo Shop (sample)","role":"controller","scope":"entire repository","summary":"Sample data to preview the report design. Not a real audit.",
+"criteria":[
+{"id":"C01","status":"pass","finding":"Sri Lankan market (LKR, +94). Act applies; assumed controller."},
+{"id":"C02","status":"fail","severity":"high","finding":"Phone numbers and birth dates are collected at signup with no recorded legal basis.","evidence":["src/signup.ts:41","db/schema.sql:12"],"fix":["Map each field to a Schedule I condition in a data inventory","Drop date of birth unless a purpose needs it"],"effort":"S"},
+{"id":"C03","status":"fail","severity":"high","finding":"One pre-ticked box bundles terms, marketing and analytics. No consent record is stored.","evidence":["web/Signup.vue:88"],"fix":["Separate unticked toggles per purpose","Create an append-only consent_records table"],"effort":"M"},
+{"id":"C04","status":"fail","severity":"critical","finding":"Selfie and NIC photos are stored unencrypted in a public bucket.","evidence":["infra/storage.tf:9","api/kyc.js:55"],"fix":["Make the bucket private","Encrypt at rest and restrict access","Add explicit consent screen for biometric data"],"effort":"M"},
+{"id":"C09","status":"fail","severity":"critical","finding":"Passwords use unsalted MD5; an API secret is hardcoded; request bodies (with email) are logged.","evidence":["api/auth.js:41","api/config.js:3","api/log.js:12"],"fix":["Use argon2id","Move secrets to a secret manager and rotate","Redact PII in logs"],"effort":"M"},
+{"id":"C10","status":"partial","severity":"medium","finding":"A privacy page exists but omits retention periods, recipients and the right to complain to the Authority.","evidence":["web/privacy.html"],"fix":["Cover every Schedule V item"],"effort":"S"},
+{"id":"C15","status":"fail","severity":"high","finding":"Accounts are only soft-deleted (deleted_at); no data is ever removed.","evidence":["api/users.js:120"],"fix":["Hard-delete or anonymise across DB, storage, analytics","Queue deletion at vendors"],"effort":"L"},
+{"id":"C19","status":"fail","severity":"high","finding":"Analytics and email SDKs receive user emails with no contract on record.","evidence":["web/index.html:7","api/mail.js:3"],"fix":["Sign written processor contracts","Send pseudonymous IDs"],"effort":"M"},
+{"id":"C22","status":"partial","severity":"medium","finding":"Hosting and email vendor are outside Sri Lanka; no transfer basis recorded.","evidence":["infra/main.tf:5"],"fix":["Record the s.26 basis per destination","Prefer adequate or contractual safeguards"],"effort":"M"},
+{"id":"C23","status":"pass","finding":"Marketing email has opt-in and an unsubscribe link.","evidence":["api/newsletter.js:20"]},
+{"id":"C25","status":"na","finding":"The project does not provide identity-management services."},
+{"id":"C26","status":"partial","severity":"medium","finding":"No named contact or procedure for Authority requests; refusal and processing records are not kept.","fix":["Name a contact and write a short procedure","Keep refusal reasons and processing records retrievable"],"effort":"S"},
+{"id":"C24","status":"na","finding":"No evidence minors use the product; confirm with product owner."}
+],
+"inventory":[{"data":"Email, phone","where":"db/schema.sql:8","category":"contact","special":false,"purpose":"Account","third_parties":"Mailer, analytics"},{"data":"Selfie + NIC photo","where":"api/kyc.js:55","category":"biometric/identity","special":true,"purpose":"KYC","third_parties":"Cloud bucket (abroad)"}],
+"coverage":{"files_scanned":412,"flows_traced":9,"notes":"All source, config and infrastructure files read.","not_covered":"Production environment, vendor contracts, staff procedures."},
+"organisational":["Decide whether a DPO is required and publish contact details (C18)","Prepare a breach response plan and owner (C20)","Run a DPIA before launching behavioural profiling (C21)"]}

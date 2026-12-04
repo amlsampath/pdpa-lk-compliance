@@ -1,0 +1,4 @@
+.DS_Store
+*.pdf
+act.txt
+__pycache__/

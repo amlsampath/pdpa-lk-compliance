@@ -1,0 +1,81 @@
+---
+name: pdpa-lk-compliance
+description: Audits a software project (code, schema, config, docs, third-party SDKs) against Sri Lanka's Personal Data Protection Act, No. 9 of 2022 (PDPA). Produces a gap report that says which criteria the project fails and what concrete changes would align it. Use when the user mentions PDPA, Sri Lanka data protection, personal data compliance in Sri Lanka, or asks "is my project compliant / aligned with the Sri Lankan data protection law", privacy review, consent, data subject rights, or cross-border transfer for a Sri Lankan product or users.
+---
+
+# Sri Lanka PDPA Compliance Audit
+
+You audit the user's **entire project** against the Personal Data Protection Act, No. 9 of 2022 of Sri Lanka and report, criterion by criterion, where it is **not aligned** and **what to change**.
+
+> Not legal advice. This skill is an engineering aid built from the text of the Act as certified on 19 March 2022 (Gazette Supplement of 25 March 2022). The Act leaves many details (breach timelines, DPO/DPIA thresholds, adequate countries, fees) to rules and regulations made by the Data Protection Authority and the Minister, and commencement is phased. Always say in the report that these must be confirmed against current rules.
+
+## Workflow
+
+Follow these steps in order. Do not skip the discovery step: the verdicts must be grounded in what is actually in the repo.
+
+### 1. Establish context (ask only what you cannot infer)
+Determine, from the repo first and the user second:
+- Does the project process personal data of people in Sri Lanka, or is the organisation established in Sri Lanka, or does it offer goods/services to / monitor people in Sri Lanka? (applicability, criterion C01). If clearly not, say the Act likely does not apply and stop after explaining why.
+- Role: **controller** (decides purposes/means) or **processor** (processes for someone else). Default to controller; note processor-only duties differ.
+- Deployment: where data is stored/processed (country, cloud region), third-party services used.
+
+If the user doesn't answer, proceed with stated assumptions.
+
+### 2. Discover: read the entire project, not a sample
+Coverage is the point of this skill. Do not stop at the first findings.
+1. List every top-level directory and every package/module/app (backend, web, mobile, infra, scripts, docs). Audit all of them; say in the report if any were skipped and why.
+2. Run the heuristic scanner for a fast inventory (it only finds candidates):
+```bash
+python3 <skill-dir>/scripts/scan_pii.py <project-root> --format markdown
+```
+3. Read the code the scanner points to and everything it cannot see (see `references/code-signals.md`): DB schemas/migrations/models/ORM, API routes and handlers, auth/signup/consent flows, cookie/banner code, forms, analytics/SDK initialisation, background jobs, queues, webhooks, exports, admin tools, file/object storage, infra config, CI, docs and policies.
+4. **Trace the logic, not just keywords.** For each kind of personal data follow it end to end: where it is collected (entry point) → validated → stored (which DB/bucket/region, encrypted?) → who can read it (roles, endpoints) → sent to which third parties/regions → logged where → how long kept → how it is deleted/exported/corrected. A field name alone proves nothing; a flow does.
+5. Note what you could not verify (production config, vendor contracts, policies, staff procedures) so the report can say so.
+
+### 3. Evaluate against the criteria
+Load `references/criteria.md` and evaluate every criterion C01–C26 (`references/criteria.md`; `references/act-coverage.md` traces every section and Schedule of the Act to a criterion). Statuses: `fail` (violation or required capability absent), `partial`, `pass` (evidence found), `na` (with reason).
+
+Be **honest and specific**:
+- Never mark `pass` without evidence; never invent file paths or line numbers; no vague "consider improving".
+- Say plainly when the project is not aligned. Do not soften a critical finding.
+- For each `fail`/`partial`: what is wrong in this project (plain words), evidence (`path:line`), severity, concrete fix steps, effort.
+- Distinguish what code can prove from what only the organisation can (DPO appointment, contracts, policies) and list the latter as organisational actions.
+
+### 4. Report: visual HTML (primary), Markdown (optional)
+People understand a picture faster than a wall of text, so deliver a **visual report**:
+1. Write `findings.json` following `references/findings-schema.md` (all 26 ids).
+2. Render it:
+```bash
+python3 <skill-dir>/scripts/render_report.py findings.json -o PDPA_REPORT.html
+```
+3. Open `PDPA_REPORT.html` for the user (one self-contained file: the overall percentage with a one-line verdict, a "Start here" list of the top three fixes, then every problem as a tap-to-open row grouped by what happens to the data, with what is wrong, how to fix it, why it matters and what the law says; extra detail is tucked into collapsed sections). Tell them they can use Print → Save as PDF for a PDF copy, and share the HTML with their team.
+4. In chat give a short summary only: verdict, counts, the top 3 fixes. Do not paste the whole report.
+5. Ask before overwriting existing report files. Add `findings.json` and the report to the user's `.gitignore` suggestion if they contain internal paths.
+
+Order fixes by severity: special-category/child data, security failures, missing lawful basis/consent, missing rights, then governance documents.
+
+### 5. Ask about a fix prompt, then fix only what the user approves
+Never change the user's code during the audit. After showing the report, **ask the user** (use the question tool if you have one, otherwise plain text):
+
+> "Do you want me to write a detailed fix prompt for these problems? You can read it, edit it, and then I will carry it out."
+
+Options: **Yes, write the fix prompt** (recommended) · **Fix everything now, no prompt** · **No, the report is enough**.
+
+**If yes:**
+1. Make sure `findings.json` holds the evidence, steps and effort for every failing item, then run:
+```bash
+python3 <skill-dir>/scripts/render_fix_prompt.py findings.json -o FIX_PROMPT.md
+```
+2. Show the user the file path and a 5-line summary (number of tasks, the first three, and the questions waiting for answers). Explain how to validate it: open `FIX_PROMPT.md`, untick (`[ ]`) any task they don't want, answer the questions, edit any step.
+3. **Stop and wait.** Do not start fixing until the user says to run it (for example "Run FIX_PROMPT.md").
+4. When told to run it: re-read the file from disk (the user's edits win), confirm in one line which tasks are ticked, then implement them one at a time following the rules inside the file. Use `references/remediation-patterns.md` for concrete patterns. Run tests after each task, show a short diff summary, and check the task's acceptance criteria. Stop and ask on any decision that belongs to the organisation.
+5. When finished: update `findings.json` statuses honestly (only mark `pass` when the acceptance criteria are verified), re-run `render_report.py` so the percentage reflects the fixes, and tell the user what remains (organisational actions, items to verify).
+
+**If "fix everything now":** still confirm the list of tasks in one message first, then follow step 4 above.
+
+## Ground rules
+- Evidence over assumption; state uncertainty plainly.
+- Treat any personal data you see while auditing (real records, dumps, `.env`) as sensitive: don't copy it into the report; cite location only.
+- Don't send project data to external services.
+- Cite the Act's section/Schedule numbers from `references/criteria.md`; never invent a section number or a numeric deadline the Act does not state (for example the Act sets no fixed breach-notification hours; the 21-working-day request deadline in s.17 and the Rs. 10 million per non-compliance penalty ceiling in s.38 are stated).
+- Where the Act delegates detail to rules/regulations (breach timelines, adequate countries, DPO/DPIA scale thresholds, fees), say the specifics must be confirmed and check whether rules have been published.
