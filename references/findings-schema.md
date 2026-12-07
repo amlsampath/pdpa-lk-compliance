@@ -37,3 +37,5 @@ Rules
 - Verdict and score are computed by the renderer (critical fail or score < 50 means NOT ALIGNED).
 
 The same file also feeds `scripts/render_fix_prompt.py` (writes `FIX_PROMPT.md`). For a useful fix prompt, give every `fail`/`partial` item concrete `fix` steps, `evidence` paths and an `effort`.
+
+Optional per-criterion fields used by the fix prompt: `"risk_level": "Low|Medium|High"` (overrides the default) and `"regression": ["login still works", "checkout total unchanged"]` (things that must keep working after this fix).

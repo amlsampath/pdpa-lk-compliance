@@ -40,9 +40,23 @@ In Claude Code, from your project root, ask for example:
 - "Is this app aligned with the Sri Lankan Personal Data Protection Act? What must I change?"
 - `/pdpa-lk-compliance`
 
-Claude will read the whole codebase, trace how personal data flows, evaluate all 26 criteria, and produce a **visual HTML report** (`PDPA_REPORT.html`): the overall percentage with a one-line verdict, a "Start here" list of the top three fixes, and every problem as a tap-to-open row (what is wrong, how to fix it, why it matters, what the law says). Print the page to save a PDF. Then it asks whether you want a **detailed fix prompt**. If you say yes, it writes `FIX_PROMPT.md`: every task with the evidence, required changes, acceptance criteria and questions for you. You review and edit it (untick tasks, answer questions), say "Run FIX_PROMPT.md", and only then does it change your code, one task at a time, and re-generate the report with the new percentage.
+Claude will read the whole codebase, trace how personal data flows, evaluate all 26 criteria, and produce a **visual HTML report** (`PDPA_REPORT.html`): the overall percentage with a one-line verdict, a "Start here" list of the top three fixes, and every problem as a tap-to-open row (what is wrong, how to fix it, why it matters, what the law says). Print the page to save a PDF. Then it asks whether you want a **detailed fix prompt**. If you say yes, it writes `FIX_PROMPT.md`: every task with the evidence, required changes, acceptance criteria and questions for you. You review and edit it (untick tasks, answer questions), say "Run FIX_PROMPT.md", and only then does it change your code. It works on a separate branch, records your tests as a baseline first, asks you before anything risky (deleting data, schema or API changes, vendors, authentication), checks what each change could affect, makes one small reversible change per task, re-runs the checks, and stops and undoes the task if anything that worked before now fails. Then it re-generates the report with the new percentage.
 
-See a sample: [`examples/sample-report.html`](examples/sample-report.html) (fictional data).
+### What the report looks like
+
+Below is a real run of the skill on **Kottu Run · Food Delivery Platform**, an example Sri Lankan food-delivery API (Node.js, PostgreSQL, Terraform) with privacy problems that are common in real projects. Claude read all 13 files, traced 6 data flows and scored it **21%: not there yet**. Kottu Run is fictional.
+
+<p align="center">
+  <img src="docs/report-overview.png" alt="PDPA report overview: 21% score, verdict, counts and the top three fixes" width="640">
+</p>
+
+Each problem opens to show what is wrong, where it is in your code, how to fix it, why it matters and what the law says:
+
+<p align="center">
+  <img src="docs/report-detail.png" alt="An expanded finding: Protecting data from leaks" width="640">
+</p>
+
+Full results: [report](examples/kottu-run-report.html) · [fix prompt](examples/kottu-run-fix-prompt.md) · [findings](examples/kottu-run-findings.json). (GitHub shows HTML as source; download it or use a raw HTML preview to see it rendered.)
 
 You can also run the scanner alone (Python 3, standard library only; read-only, no network):
 ```bash
@@ -64,6 +78,10 @@ scripts/render_fix_prompt.py     findings.json -> detailed, editable FIX_PROMPT.
 references/findings-schema.md    the JSON the auditor writes
 examples/sample-report.html      what the report looks like
 examples/sample-fix-prompt.md    what the fix prompt looks like
+examples/kottu-run-findings.json audit of the Kottu Run example
+examples/kottu-run-report.html   the report rendered from it
+examples/kottu-run-fix-prompt.md the fix prompt rendered from it
+docs/                            README screenshots
 ```
 
 ## Contributing

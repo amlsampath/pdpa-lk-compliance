@@ -68,12 +68,24 @@ python3 <skill-dir>/scripts/render_fix_prompt.py findings.json -o FIX_PROMPT.md
 ```
 2. Show the user the file path and a 5-line summary (number of tasks, the first three, and the questions waiting for answers). Explain how to validate it: open `FIX_PROMPT.md`, untick (`[ ]`) any task they don't want, answer the questions, edit any step.
 3. **Stop and wait.** Do not start fixing until the user says to run it (for example "Run FIX_PROMPT.md").
-4. When told to run it: re-read the file from disk (the user's edits win), confirm in one line which tasks are ticked, then implement them one at a time following the rules inside the file. Use `references/remediation-patterns.md` for concrete patterns. Run tests after each task, show a short diff summary, and check the task's acceptance criteria. Stop and ask on any decision that belongs to the organisation.
-5. When finished: update `findings.json` statuses honestly (only mark `pass` when the acceptance criteria are verified), re-run `render_report.py` so the percentage reflects the fixes, and tell the user what remains (organisational actions, items to verify).
+4. When told to run it: re-read the file from disk (the user's edits win), then follow **Safe execution** below. Use `references/remediation-patterns.md` for concrete patterns.
+5. When finished: update `findings.json` statuses honestly (only mark `pass` when the acceptance criteria are verified), re-run `render_report.py` so the percentage reflects the fixes, and tell the user what was verified, what was not, what remains (organisational actions, items to verify) and how to undo each change.
 
-**If "fix everything now":** still confirm the list of tasks in one message first, then follow step 4 above.
+**If "fix everything now":** still confirm the list of tasks in one message first, then follow **Safe execution**. The safety gate is never skipped.
+
+### Safe execution: never break what already works
+A compliance fix that breaks the user's product makes this skill worthless. Work carefully, ask often, and never guess.
+
+1. **Safety gate (before the first edit).** Confirm the ticked tasks; check `git status` (ask what to do with uncommitted work); create a branch such as `pdpa-fixes`; find how to run the project and its tests/build/linter, run them and **record the baseline**. If there are no tests, ask the user for the 3–5 journeys that must keep working and agree how to check them (run the app, or have the user check). Only work on local or staging, never production data, real credentials or live services.
+2. **Ask the user, do not assume.** Use the question tool (or plain text) with concrete options and your recommendation whenever: a change deletes, overwrites or migrates data; touches a schema, API contract, authentication, sessions, payments or a third-party vendor; changes anything users or other systems will notice; moves data or services to another region; the project has no tests for the area; a retention period, legal-hold or business rule is unknown; two approaches have different trade-offs; or you are simply unsure. One short, specific question at a time beats a wrong guess.
+3. **Impact analysis per task (before editing).** Search for every caller, consumer, reader and writer of what you will change (code, API clients, mobile apps, jobs, config, docs). Write down what could be affected. Pick the least invasive option: additive and backwards compatible, a feature flag or config switch, expand-then-contract for schema changes, dual-read for encryption or hashing migrations, dry run before any deletion. See the risk notes in each task of `FIX_PROMPT.md`.
+4. **Small, reversible steps.** One task at a time, one commit per task on the branch, nothing unrelated. Do not refactor, rename or "tidy" beyond the task.
+5. **Verify after every task.** Re-run the baseline checks and the agreed journeys, then show the user: files changed and why, test results compared with baseline, what was checked by hand, and how to undo the task.
+6. **Stop on regression.** If anything that passed before now fails, or a journey breaks, stop immediately, undo that task, explain what happened, and ask how to proceed. Never "fix" it by weakening or skipping tests, and never continue to the next task.
+7. **Be honest about limits.** Say what could not be verified (no tests, no staging, production-only behaviour) and mark the finding `partial` or leave it for the user rather than claiming `pass`.
 
 ## Ground rules
+- **Do not break existing functionality.** Fixes are only made after the user approves the fix prompt, behind the safety gate, in small reversible steps, and Claude asks whenever it is unsure.
 - Evidence over assumption; state uncertainty plainly.
 - Treat any personal data you see while auditing (real records, dumps, `.env`) as sensitive: don't copy it into the report; cite location only.
 - Don't send project data to external services.

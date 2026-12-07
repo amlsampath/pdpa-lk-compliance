@@ -48,6 +48,35 @@ ACCEPT = {
 "C26":["A named contact and procedure exist for Authority requests","Refusal records, processing records and DPIAs can be produced on request"],
 }
 
+# Where each kind of fix tends to break existing behaviour, and how to avoid it.
+RISK = {
+"C02":("Low","Removing or making fields optional can break forms, validations, reports and API clients that expect them.","Search every reader and writer of each field first. Make the change additive (optional, not removed) unless the owner confirms."),
+"C03":("Medium","Gating analytics, marketing or features behind consent can silently turn off things the product relies on.","Default to the current behaviour for existing users until they are asked. List features that depend on each consent purpose and make them degrade gracefully."),
+"C04":("High","Making storage private or encrypting data can break every page, app or job that reads it; encrypting columns can break search, sorting and reports.","List all consumers first (web, mobile, jobs, exports). Roll out dual-read (old and new) and migrate in batches. Never overwrite the only copy of data."),
+"C05":("Low","Stopping a secondary use can remove a feature someone depends on.","Confirm with the product owner before disabling any use."),
+"C06":("Medium","Dropping fields or trimming API responses breaks clients, mobile apps and integrations that still send or read them.","Stop collecting first, keep the column and response field (empty or deprecated), and remove later only with approval."),
+"C07":("Low","Validation changes can reject data that used to be accepted.","Apply to new input only; do not rewrite existing records without a backup."),
+"C08":("High","Purge and TTL jobs permanently delete data, and can remove rows other records still reference.","Run in dry-run mode first and report row counts. Require a verified backup and explicit approval before any real deletion. Never run first on production."),
+"C09":("High","Changing password hashing, encryption keys, TLS or access rules can lock users out or break integrations.","Passwords: verify with the old hash at login, then rehash. Keys: support old and new during rotation. Secrets: rotate only after the new value is deployed. Test login and every integration."),
+"C10":("Low","Adding notices or links can change page layout, flows and signup completion.","Add the notice without altering existing flows; check each page where it appears."),
+"C11":("Low","Documentation only, but new audit logging can slow hot paths.","Keep logging asynchronous and free of personal data."),
+"C12":("Medium","A new export endpoint can leak data to the wrong person or overload the database.","Check authorisation (a user can only export their own data), add rate limits, and test with fake users."),
+"C13":("Medium","Withdrawal and opt-out must not break notifications or flows the user still wants.","Scope each switch to one purpose; verify unaffected purposes keep working."),
+"C14":("Low","Edit endpoints can bypass existing validation.","Reuse existing validation and authorisation."),
+"C15":("High","Deleting a user can break foreign keys, orders, invoices, audit trails and other users' data, and cannot be undone.","Ask which data legally must be kept (for example invoices). Prefer anonymisation where records are referenced. Test with a dummy user and a database backup. Never delete in bulk without approval."),
+"C16":("Low","Process and logging changes only.","Keep it separate from request-serving code paths."),
+"C17":("Medium","Adding a human-review path can change how decisions are issued or delayed.","Keep the existing decision flow; add review as an option on top."),
+"C18":("Low","Organisational.","No code change expected."),
+"C19":("Medium","Replacing or reconfiguring a vendor or SDK can break tracking, email, payments or sign-in.","Change configuration (less data sent) before replacing vendors. Test each integration in staging."),
+"C20":("Low","Runbook and alerting; alert noise is the risk.","Add alerts in report-only mode first."),
+"C21":("Low","Documentation, but may delay launches.","Confirm timing with the owner."),
+"C22":("High","Moving data or services to another region or vendor can cause downtime, latency, cost and data loss.","Do not migrate without a plan, a backup and approval. Prefer recording the legal basis or changing configuration first."),
+"C23":("Medium","Requiring opt-in can drop existing subscribers and stop messages people expect, such as transactional emails.","Separate marketing from transactional messages. Do not unsubscribe existing users without approval."),
+"C24":("High","Age gates and parental consent can block existing under-16 users or break signup.","Apply to new signups first; ask how to treat existing accounts."),
+"C25":("Low","Organisational.","No code change expected."),
+"C26":("Low","Organisational plus record keeping.","No behaviour change expected."),
+}
+
 def lst(x):
     return [x] if isinstance(x, str) else (x or [])
 
@@ -61,18 +90,32 @@ def build(d):
     o.append("## 1. Goal\n")
     o.append(f"Bring **{proj}** into alignment with Sri Lanka's Personal Data Protection Act, No. 9 of 2022 by fixing the {len(crit)} gaps below, without changing what the product does for its users.\n")
     o.append("## 2. Rules for whoever executes this\n")
+    o.append("**The top rule: do not break anything that works today.** A compliance fix that breaks the product is a failure. If you are unsure about the effect of a change, stop and ask. Never guess.\n")
     for r in [
         "Work only on the tasks ticked `[x]` below. Do not add features or refactor unrelated code.",
-        "One task at a time, in the order listed. Keep each change small and reviewable (one commit or one clearly separated diff per task).",
+        "One task at a time, in the order listed, each as its own small change (one commit per task on a separate branch) so any task can be undone alone.",
         "Before editing, read the files named in each task and confirm the problem still exists. If it does not, say so and skip it.",
+        "Before changing anything, find everything that uses it (callers, API consumers, database readers and writers, mobile or other clients, scheduled jobs, config) and write down what could be affected. Choose the least invasive change: additive, backwards compatible, behind a switch where possible.",
+        "Never delete, overwrite or migrate data, change a database schema or API contract, rotate secrets, or change authentication or payments without the user's explicit approval for that specific action. Ask first, with the options and your recommendation.",
+        "Never touch production systems, production data or real credentials. Work only on local or staging unless the user says otherwise in writing here.",
         "Never copy real personal data, secrets or `.env` values into code, commits, logs or reports. Use fake data in tests.",
-        "Do not weaken security, remove tests, or disable checks to make something pass.",
-        "If a task needs a decision only the organisation can make (retention periods, vendor contracts, DPO), stop and ask instead of guessing.",
-        "After each task: run the project's tests/linters, show a short summary of what changed (files and why), and check the task's acceptance criteria.",
-        "At the end: re-run the audit scanner, update the findings file, and regenerate the HTML report so the percentage reflects the fixes.",
-        "Section numbers refer to the Act as certified on 19 March 2022. Where the Act leaves detail to rules (breach timing, DPO/DPIA thresholds, adequate countries, fees), do not invent numbers; leave a clearly marked TODO and ask.",
+        "Do not weaken security, remove or skip tests, or disable checks to make something pass.",
+        "After each task run the tests, build and linters and compare with the baseline taken before you started. If anything that passed before now fails, or the behaviour check below fails, **stop**, undo that task, and report what happened. Do not continue to the next task.",
+        "If a task needs a decision only the user or organisation can make (retention periods, vendors, what data may be deleted, DPO, contracts), stop and ask instead of guessing. Blank answers below mean ask, not assume.",
+        "After each task show: files changed and why, the test result, how existing behaviour was checked, and how to undo it.",
+        "At the end: re-run the audit scanner, update the findings file honestly, regenerate the HTML report, and list what was verified and what was not.",
+        "Section numbers refer to the Act as certified on 19 March 2022. Where the Act leaves detail to rules or regulations (breach timing, DPO/DPIA thresholds, adequate countries, fees), do not invent numbers; leave a clearly marked TODO and ask.",
     ]:
         o.append(f"- {r}")
+    o.append("\n### Safety gate: Claude must complete this before the first edit\n")
+    for r in [
+        "Working tree is clean (or the user has said how to handle uncommitted work), and a new branch such as `pdpa-fixes` is created.",
+        "Baseline recorded: the project's tests, build and linters were run **before** any change and their results saved. If there are no tests, say so, and agree with the user a short checklist of the journeys that must keep working (see section 5), then run it by hand or with the user before and after.",
+        "The user has told Claude how to run the project locally and which environment is safe to change.",
+        "For any task that touches stored data: a backup or snapshot exists and a dry run is possible. Otherwise that task is skipped until the user decides.",
+        "The user has confirmed the list of ticked tasks in this file.",
+    ]:
+        o.append(f"- [ ] {r}")
     o.append("\n## 3. Tasks\n")
     if not crit:
         o.append("No failing or partial criteria were recorded. Nothing to fix.\n")
@@ -91,6 +134,17 @@ def build(d):
         o.append("**Change required:**")
         steps = lst(c.get("fix")) or ["Apply the matching pattern in references/remediation-patterns.md"]
         o += [f"{n}. {s}" for n, s in enumerate(steps, 1)]
+        rk = RISK.get(cid)
+        lvl = c.get("risk_level") or (rk[0] if rk else "Medium")
+        o.append(f"\n**Risk of breaking existing behaviour: {lvl}**")
+        if rk or c.get("regression"):
+            if rk:
+                o.append(f"- What could break: {rk[1]}")
+                o.append(f"- How to stay safe: {rk[2]}")
+            for x in lst(c.get("regression")):
+                o.append(f"- Must still work after this change: {x}")
+        o.append("- Before editing: list everything that uses what you are changing. If anything is unclear, ask the user.")
+        o.append("- After editing: re-run the baseline checks and the journeys listed in section 5. If something regressed, undo this task and report.")
         o.append("\n**Done when (acceptance criteria):**")
         o += [f"- [ ] {a}" for a in ACCEPT.get(cid, [f"Re-checking {cid} against the Act gives 'met'"])]
         o.append("")
@@ -101,18 +155,22 @@ def build(d):
         o += [f"- [ ] {x}" for x in org]
         o.append("")
     o.append("## 5. Questions for you before starting\n")
-    o.append("Write your answer after each question. Leave blank to let Claude choose a sensible default and tell you what it chose.\n")
-    qs = ["Which environments may be changed (local only, or also staging/production configs)?",
-          "Are database migrations allowed, and may data be deleted or anonymised for erasure and retention tasks?",
+    o.append("Write your answer after each question. **A blank answer means Claude must ask you before touching that area. It will not guess.**\n")
+    qs = ["How do I run this project locally, and what command runs the tests, build and linter?",
+          "List the 3–5 user journeys that must keep working exactly as today (for example sign up, log in, checkout, payment, password reset, main report):",
+          "Which environments may be changed (local only, or also staging)? Production must not be touched.",
+          "Is there a recent backup or a staging copy of the database? Who can restore it?",
+          "Are database migrations allowed? May data be deleted or anonymised (for erasure and retention tasks), and is there data the law or your business requires you to keep (invoices, audit logs)?",
+          "Do other systems depend on this one (mobile apps, partner APIs, other services) whose contracts must not change?",
           "Retention period per data category (for example accounts, logs, backups):",
-          "Should changes be committed to a new branch for review, or left uncommitted in the working tree?",
+          "Should each task be committed on a new branch for review (recommended), or left uncommitted?",
           "Anything in the task list that must NOT be touched?"]
     ids = {c.get("id") for c in crit}
-    if "C22" in ids or "C19" in ids: qs.insert(2, "Which vendors/regions are fixed and which can be replaced?")
-    if "C03" in ids or "C10" in ids: qs.insert(2, "Languages needed for the consent screens and privacy notice (English, Sinhala, Tamil)?")
+    if "C22" in ids or "C19" in ids: qs.insert(5, "Which vendors/regions are fixed and which can be replaced?")
+    if "C03" in ids or "C10" in ids: qs.insert(5, "Languages needed for the consent screens and privacy notice (English, Sinhala, Tamil)?")
     o += [f"{n}. {q}\n   Answer: " for n, q in enumerate(qs, 1)]
     o.append("\n## 6. Start\n")
-    o.append("When you have reviewed this file, tell Claude: **\"Run FIX_PROMPT.md\"**. Claude will confirm the ticked tasks, then implement them one by one using the rules above.")
+    o.append("When you have reviewed this file, tell Claude: **\"Run FIX_PROMPT.md\"**. Claude will confirm the ticked tasks, complete the safety gate (branch, baseline tests, backup), ask about anything unclear, and only then implement the tasks one by one using the rules above, stopping at the first regression.")
     return "\n".join(o) + "\n"
 
 def main():

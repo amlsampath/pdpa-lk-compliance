@@ -63,9 +63,12 @@ def iter_files(root):
                 except OSError:
                     pass
 
+SECRET_RX = re.compile(SECURITY["hardcoded-secret"])
+
 def redact(line):
     line = line.strip()
-    line = re.sub(r"([\"'])[A-Za-z0-9_\-/+=]{12,}\1", r"\1<redacted>\1", line)
+    if SECRET_RX.search(line):  # only hide values on lines that look like secrets
+        line = re.sub(r"([\"'])[A-Za-z0-9_\-/+=]{12,}\1", r"\1<redacted>\1", line)
     return line[:160]
 
 def scan(root, max_hits):
