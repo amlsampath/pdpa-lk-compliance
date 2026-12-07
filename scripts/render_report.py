@@ -7,7 +7,7 @@ Output: HTML file (no network, no external assets). Open in a browser; use
 
 Usage: python3 render_report.py findings.json -o PDPA_REPORT.html
 """
-import argparse, html, json, sys, datetime
+import argparse, html, json, os, sys, datetime
 
 # id: (title, act reference, what the Act requires (plain), what can go wrong if ignored)
 C = {
@@ -57,7 +57,8 @@ PLAIN = {
 "C17":"Human review of automated decisions","C18":"A named data protection officer","C19":"Contracts with vendors","C20":"Being ready for a data leak",
 "C21":"Checking risks before big projects","C22":"Sending data abroad safely","C23":"Marketing only with permission","C24":"Children's data (under 16)",
 "C25":"Licence for identity services","C26":"Ready to work with the Authority"}
-E = html.escape
+def E(x):
+    return html.escape("" if x is None else str(x))
 
 def norm_status(s):
     s = (s or "").lower().strip()
@@ -230,7 +231,10 @@ footer{margin-top:48px;font-size:13px;color:var(--ink3)}
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("findings"); ap.add_argument("-o", "--out", default="PDPA_REPORT.html")
+    ap.add_argument("--force", action="store_true", help="overwrite the output file if it exists")
     a = ap.parse_args()
+    if os.path.exists(a.out) and not a.force:
+        sys.exit(f"{a.out} already exists; ask the user, then re-run with --force to overwrite")
     try:
         d = json.load(open(a.findings, encoding="utf-8"))
     except (OSError, ValueError) as e:
