@@ -19,7 +19,7 @@ Provide the notice at the time of collection, linked at every collection point, 
 - `PATCH /me` for rectification.
 - `DELETE /me` → hard delete or irreversible anonymisation across DB, caches, search index, object storage, analytics; queue deletion at processors; document backup expiry; keep only legally required records (e.g. tax) with justification.
 - `POST /me/objection` or preference toggles for marketing/profiling.
-- Internal rights-request log: id, type, requester (data subject / guardian / authorised person / heir), verified at, **due date = 21 working days**, outcome, reasons if refused (must be recorded and producible to the Authority), and whether appeal rights (to the Authority) were communicated. Verify identity before disclosure; disclose any fee and its reason.
+- Internal rights-request log: track receipt and verification dates, with the initial deadline **one month from receipt**. Record extension reasons, notify before the initial deadline and cap the total at three months from receipt. Log the written outcome, refusal reasons and appeal information. Handle covered requests free of charge unless applicable DPA rules allow a fee. Treat implementation as readiness work pending Part II commencement.
 
 ## 5. Retention (C08; s.9)
 - Define a retention period per data category in the inventory.
@@ -38,7 +38,7 @@ Remove unneeded required fields; use DTO/response projections; pseudonymise IDs 
 
 ## 8. Third parties and transfers (C19, C22; ss.21–22, 26)
 - Maintain a vendor register: vendor, data sent, purpose, region, contract/DPA, transfer safeguard.
-- Prefer hosting in Sri Lanka or in a country covered by a Ministerial adequacy decision; otherwise use the instruments the Authority specifies for binding, enforceable recipient commitments (s.26(4)); as a last resort rely on explicit informed consent or another s.26(5) ground, and record it.
+- For each transfer, document the applicable statutory obligations and instrument specified by the Authority for binding, enforceable recipient safeguards (ss.26(1)–(2)), or the applicable s.26(3) circumstance. Check prescribed restrictions on public-authority transfers (ss.26(4)–(5)) and disclose transfers in the privacy notice.
 - Processor contracts must cover subject-matter, duration, nature/purpose, data types, data-subject categories, controller obligations (s.21(1)(b)); instructions in writing, staff confidentiality, audit support, erase/return at end (s.22).
 - Configure SDKs to minimise data (disable advertising ID, IP anonymisation, no PII in events).
 
@@ -53,7 +53,7 @@ Runbook: detect → contain → assess risk → notify the Authority in the form
 Log inputs and outcome, show an explanation, provide "request human review" action, and track reviews.
 
 ## 12. Governance docs (C11, C18, C21; ss.12, 20, 24)
-Templates to create: `docs/privacy/` → `dpia.md` (re-run when technology/process changes; submit to the Authority), `breach-runbook.md`, `rights-procedure.md`, `vendor-register.md`, `dpo.md` (appointment/contact). Add a privacy checklist to PR templates.
+Templates to create: `docs/privacy/` → `dpia.md` (seek DPO assistance, record safeguards, repeat on change, submit on written request and track consultation required by s.25(7)), `breach-runbook.md`, `rights-procedure.md`, `vendor-register.md`, `dpo.md` (appointment or external service agreement, responsibilities and contact details). Add a privacy checklist to PR templates.
 
 ## 13. Solicited messages (C23; s.27)
 Opt-in with Schedule III-grade consent for email/SMS/push/WhatsApp promotions; free opt-out instructions at collection and in every message; identify the sender and any third party on whose behalf the message is sent; honour a suppression list.

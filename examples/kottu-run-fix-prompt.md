@@ -1,10 +1,10 @@
 # Fix plan for Kottu Run · Food Delivery Platform: PDPA (Sri Lanka) alignment
 
-_Generated 2026-12-07 from the audit findings. **Review and edit this file, then tell Claude to run it.** Untick (`[ ]`) any task you do not want, and answer the questions near the end._
+_Generated 2026-12-14 from the audit findings. **Review and edit this file, then tell Claude to run it.** Untick (`[ ]`) any task you do not want, and answer the questions near the end._
 
 ## 1. Goal
 
-Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Personal Data Protection Act, No. 9 of 2022 by fixing the 22 gaps below, without changing what the product does for its users.
+Improve **Kottu Run · Food Delivery Platform**’s readiness for Sri Lanka's Personal Data Protection Act, No. 9 of 2022 as amended by Act No. 22 of 2025, by addressing the 22 gaps below, without changing what the product does for its users.
 
 ## 2. Rules for whoever executes this
 
@@ -23,7 +23,8 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 - If a task needs a decision only the user or organisation can make (retention periods, vendors, what data may be deleted, DPO, contracts), stop and ask instead of guessing. Blank answers below mean ask, not assume.
 - After each task show: files changed and why, the test result, how existing behaviour was checked, and how to undo it.
 - At the end: re-run the audit scanner, update the findings file honestly, regenerate the HTML report, and list what was verified and what was not.
-- Section numbers refer to the Act as certified on 19 March 2022. Where the Act leaves detail to rules or regulations (breach timing, DPO/DPIA thresholds, adequate countries, fees), do not invent numbers; leave a clearly marked TODO and ask.
+- Section numbers refer to the Act as amended. Confirm current Orders, rules, regulations, directives and guidelines before setting requirements.
+- Gazette 2498/16 appoints 1 January 2027 for sections 2 and 3 and Parts I and III. The DPA’s November 2026 implementation update lists Parts II (rights), IV (marketing) and VII (penalties) as awaiting commencement. Verify the applicable Orders as of the audit date and treat gaps under pending provisions as readiness work.
 
 ### Safety gate: Claude must complete this before the first edit
 
@@ -278,7 +279,7 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 **Done when (acceptance criteria):**
 - [ ] Every vendor receiving personal data is listed with a written contract and the minimum data sent
 
-### Task 11: Cross-border transfers (C22, s.26)
+### Task 11: Cross-border transfers (C22, ss.26, 56)
 - [x] **Include this task** · Severity: **High** · Status: Not met · Effort: M
 
 **What is wrong:** The database runs in Singapore and analytics, SMS and error tracking are foreign services. No transfer basis is recorded and users are not told.
@@ -288,7 +289,7 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 
 **Change required:**
 1. Record the s.26 basis for each destination and disclose transfers in the notice
-2. Prefer safeguarded vendors or keep data in an approved country
+2. Verify the final DPA directive and applicable safeguards for each recipient
 
 **Risk of breaking existing behaviour: High**
 - What could break: Moving data or services to another region or vendor can cause downtime, latency, cost and data loss.
@@ -297,7 +298,8 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 - After editing: re-run the baseline checks and the journeys listed in section 5. If something regressed, undo this task and report.
 
 **Done when (acceptance criteria):**
-- [ ] Each foreign destination has a recorded s.26 basis (adequacy decision, specified safeguard instrument, or explicit informed consent) and is disclosed in the notice
+- [ ] For each transfer, document compliance with the applicable obligations and the DPA-specified instrument under ss.26(1)–(2), or the applicable s.26(3) circumstance
+- [ ] Verify the final directive’s application, check prescribed categories for public-authority transfers and disclose cross-border transfers in the privacy notice
 
 ### Task 12: Marketing messages (C23, s.27)
 - [x] **Include this task** · Severity: **High** · Status: Not met · Effort: S
@@ -364,13 +366,13 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 **Done when (acceptance criteria):**
 - [ ] Data inventory, procedures and an owner exist in the repo docs
 
-### Task 15: Rights-request handling (21 working days) (C16, ss.17, 19)
+### Task 15: Rights-request handling (C16, ss.17, 19)
 - [x] **Include this task** · Severity: **Medium** · Status: Not met · Effort: S
 
-**What is wrong:** No intake, tracking or response process for rights requests (21 working days).
+**What is wrong:** No intake, tracking or response process to prepare for Part II rights requests.
 
 **Change required:**
-1. Add a privacy contact and a request log with due dates
+1. Add a privacy contact and log receipt, deadlines, extension notices and written outcomes
 
 **Risk of breaking existing behaviour: Low**
 - What could break: Process and logging changes only.
@@ -379,7 +381,10 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 - After editing: re-run the baseline checks and the journeys listed in section 5. If something regressed, undo this task and report.
 
 **Done when (acceptance criteria):**
-- [ ] Requests are logged with a due date of 21 working days, a decision, reasons for any refusal, and appeal information
+- [ ] Set the initial due date at one month from receipt for written requests under ss.13–16 and 18
+- [ ] Record the reason for any extension, notify the requester before the first month ends and cap the total at three months from receipt
+- [ ] Send the decision in writing, record refusal reasons and provide appeal information
+- [ ] Handle requests free of charge unless current DPA rules allow a fee
 
 ### Task 16: Breach readiness (C20, s.23)
 - [x] **Include this task** · Severity: **Medium** · Status: Not met · Effort: S
@@ -418,7 +423,7 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 **Done when (acceptance criteria):**
 - [ ] Each purpose is documented and no data is reused for an incompatible purpose
 
-### Task 18: Data Protection Officer (C18, s.20)
+### Task 18: Data Protection Officer (C18, ss.20, 56)
 - [x] **Include this task** · Severity: **Medium** · Status: Partly met
 
 **What is wrong:** No Data Protection Officer is named. Whether one is required depends on the prescribed scale for health data; the organisation must decide.
@@ -433,7 +438,8 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 - After editing: re-run the baseline checks and the journeys listed in section 5. If something regressed, undo this task and report.
 
 **Done when (acceptance criteria):**
-- [ ] DPO decision recorded; if required, contact details are published and sent to the Authority
+- [ ] Document which statutory DPO triggers apply
+- [ ] If required, document the appointment and duties of the internal or external DPO, publish their contact details and give them to the Authority
 
 ### Task 19: Impact assessment (DPIA) (C21, ss.24–25)
 - [x] **Include this task** · Severity: **Medium** · Status: Partly met · Effort: S
@@ -450,7 +456,8 @@ Bring **Kottu Run · Food Delivery Platform** into alignment with Sri Lanka's Pe
 - After editing: re-run the baseline checks and the journeys listed in section 5. If something regressed, undo this task and report.
 
 **Done when (acceptance criteria):**
-- [ ] A DPIA exists before the high-risk processing runs and is updated when the technology or process changes
+- [ ] Complete the DPIA with DPO assistance and mitigate identified risks before covered processing, then repeat the assessment when required
+- [ ] Provide the DPIA and related information on written request and record consultation where s.25(7) applies
 
 ### Task 20: Children's data (under 16) (C24, ss.5, 56, Sch. II)
 - [x] **Include this task** · Severity: **Medium** · Status: Partly met · Effort: S

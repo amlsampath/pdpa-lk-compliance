@@ -6,10 +6,10 @@ Write `PDPA_COMPLIANCE_REPORT.md` using this structure.
 # PDPA (Sri Lanka) Compliance Report – <project name>
 
 Date: <YYYY-MM-DD> · Scope: <paths/modules audited> · Role assumed: <controller|processor>
-> Engineering assessment, not legal advice. Based on the Act as certified 19 March 2022; confirm current Data Protection Authority rules and ministerial regulations.
+> Engineering assessment, not legal advice. Based on the Act as amended by Act No. 22 of 2025. Identify readiness gaps under pending provisions.
 
 ## 1. Verdict
-**Overall: NOT ALIGNED | PARTIALLY ALIGNED | ALIGNED** with the Personal Data Protection Act, No. 9 of 2022.
+**Overall readiness against the amended PDPA:** significant gaps | some gaps | criteria met.
 ❌ n · ⚠️ n · ✅ n · ➖ n
 
 ## 2. Applicability
@@ -33,7 +33,7 @@ Date: <YYYY-MM-DD> · Scope: <paths/modules audited> · Role assumed: <controlle
 - Appoint and publish a DPO and tell the Authority (C18) · Written contracts with processors (C19) · Breach procedure and notification route (C20) · DPIA where required (C21) · Publish privacy notice (C10) · Document the Data Protection Management Programme (C11).
 
 ## 7. Items to verify
-- Current commencement/phase-in dates (s.1), breach-notification rules (s.23), adequate-country list (s.26), DPO/DPIA scale thresholds (ss.20, 24), prescribed fees (s.17(6)).
+- Current commencement/phase-in dates (s.1), breach-notification rules (s.23), final transfer directive and prescribed public-authority restrictions (s.26), DPO/DPIA requirements (ss.20, 24), exceptions to free rights requests (s.17(6)).
 
 ## 8. Suggested next steps
 Ordered, with the offer to implement approved fixes.
