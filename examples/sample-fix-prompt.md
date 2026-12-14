@@ -1,10 +1,10 @@
 # Fix plan for Demo Shop (sample): PDPA (Sri Lanka) alignment
 
-_Generated 2026-12-07 from the audit findings. **Review and edit this file, then tell Claude to run it.** Untick (`[ ]`) any task you do not want, and answer the questions near the end._
+_Generated 2026-12-14 from the audit findings. **Review and edit this file, then tell Claude to run it.** Untick (`[ ]`) any task you do not want, and answer the questions near the end._
 
 ## 1. Goal
 
-Bring **Demo Shop (sample)** into alignment with Sri Lanka's Personal Data Protection Act, No. 9 of 2022 by fixing the 9 gaps below, without changing what the product does for its users.
+Improve **Demo Shop (sample)**’s readiness for Sri Lanka's Personal Data Protection Act, No. 9 of 2022 as amended by Act No. 22 of 2025, by addressing the 9 gaps below, without changing what the product does for its users.
 
 ## 2. Rules for whoever executes this
 
@@ -23,7 +23,8 @@ Bring **Demo Shop (sample)** into alignment with Sri Lanka's Personal Data Prote
 - If a task needs a decision only the user or organisation can make (retention periods, vendors, what data may be deleted, DPO, contracts), stop and ask instead of guessing. Blank answers below mean ask, not assume.
 - After each task show: files changed and why, the test result, how existing behaviour was checked, and how to undo it.
 - At the end: re-run the audit scanner, update the findings file honestly, regenerate the HTML report, and list what was verified and what was not.
-- Section numbers refer to the Act as certified on 19 March 2022. Where the Act leaves detail to rules or regulations (breach timing, DPO/DPIA thresholds, adequate countries, fees), do not invent numbers; leave a clearly marked TODO and ask.
+- Section numbers refer to the Act as amended. Confirm current Orders, rules, regulations, directives and guidelines before setting requirements.
+- Gazette 2498/16 appoints 1 January 2027 for sections 2 and 3 and Parts I and III. The DPA’s November 2026 implementation update lists Parts II (rights), IV (marketing) and VII (penalties) as awaiting commencement. Verify the applicable Orders as of the audit date and treat gaps under pending provisions as readiness work.
 
 ### Safety gate: Claude must complete this before the first edit
 
@@ -197,7 +198,7 @@ Bring **Demo Shop (sample)** into alignment with Sri Lanka's Personal Data Prote
 - [ ] A privacy notice covers every Schedule V item and is linked at every collection point
 - [ ] The notice matches what the code actually does
 
-### Task 8: Cross-border transfers (C22, s.26)
+### Task 8: Cross-border transfers (C22, ss.26, 56)
 - [x] **Include this task** · Severity: **Medium** · Status: Partly met · Effort: M
 
 **What is wrong:** Hosting and email vendor are outside Sri Lanka; no transfer basis recorded.
@@ -207,7 +208,7 @@ Bring **Demo Shop (sample)** into alignment with Sri Lanka's Personal Data Prote
 
 **Change required:**
 1. Record the s.26 basis per destination
-2. Prefer adequate or contractual safeguards
+2. Verify the final DPA directive and applicable recipient safeguards
 
 **Risk of breaking existing behaviour: High**
 - What could break: Moving data or services to another region or vendor can cause downtime, latency, cost and data loss.
@@ -216,7 +217,8 @@ Bring **Demo Shop (sample)** into alignment with Sri Lanka's Personal Data Prote
 - After editing: re-run the baseline checks and the journeys listed in section 5. If something regressed, undo this task and report.
 
 **Done when (acceptance criteria):**
-- [ ] Each foreign destination has a recorded s.26 basis (adequacy decision, specified safeguard instrument, or explicit informed consent) and is disclosed in the notice
+- [ ] For each transfer, document compliance with the applicable obligations and the DPA-specified instrument under ss.26(1)–(2), or the applicable s.26(3) circumstance
+- [ ] Verify the final directive’s application, check prescribed categories for public-authority transfers and disclose cross-border transfers in the privacy notice
 
 ### Task 9: Working with the Authority (C26, ss.17(3), 25, 32, 35)
 - [x] **Include this task** · Severity: **Medium** · Status: Partly met · Effort: S

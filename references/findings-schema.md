@@ -34,7 +34,7 @@ Rules
 - Include all 26 ids (C01–C26). Any id left out is shown as "Not assessed" (partial); do not leave ids out silently.
 - `finding` must state what is wrong in the user's project in plain words. `evidence` holds `path:line` only, never real personal data or secrets.
 - Be honest: use `pass` only with evidence, `na` only with a reason in `finding`.
-- Verdict and score are computed by the renderer (critical fail or score < 50 means NOT ALIGNED).
+- The renderer computes readiness against the amended Act. A critical failure or score below 50% indicates significant gaps. Record applicable commencement Orders in `verify` and describe gaps under pending provisions as readiness gaps.
 
 The same file also feeds `scripts/render_fix_prompt.py` (writes `FIX_PROMPT.md`). For a useful fix prompt, give every `fail`/`partial` item concrete `fix` steps, `evidence` paths and an `effort`.
 

@@ -1,13 +1,13 @@
 # pdpa-lk-compliance
 
-A [Claude Code](https://claude.com/claude-code) skill that audits any software project against Sri Lanka's **Personal Data Protection Act, No. 9 of 2022** and tells you:
+A [Claude Code](https://claude.com/claude-code) skill that audits any software project against Sri Lanka's **Personal Data Protection Act, No. 9 of 2022, as amended by Act No. 22 of 2025** and tells you:
 
 1. which criteria your project **does not meet**, with `file:line` evidence, and
 2. the **specific changes** needed to align it.
 
 Works on any language or framework: it reads schemas, code, config, SDKs and docs, and runs a language-agnostic heuristic scanner for a fast personal-data inventory.
 
-> **Not legal advice.** Built from the Act as certified on 19 March 2022. The Act leaves details (breach-notification timing, DPO/DPIA thresholds, adequate countries, fees) to rules and regulations; confirm current ones with the Data Protection Authority of Sri Lanka and a qualified lawyer.
+> **Not legal advice.** This audit measures readiness against the amended Act. Gazette No. 2498/16 appoints 1 January 2027 for sections 2 and 3 and Parts I and III. Part II rights await a separate commencement Order. See the [official sources](references/criteria.md) for commencement and delegated requirements.
 
 ## What it checks (26 criteria, mapped to the Act)
 
@@ -15,7 +15,7 @@ Works on any language or framework: it reads schemas, code, config, SDKs and doc
 |------|----------|-----|
 | Scope | Applicability | s.2–3 |
 | Processing principles | Lawful basis, consent conditions, special categories, purpose, minimisation, accuracy, retention, security, transparency (privacy notice), accountability programme | ss.4–12, Schedules I–III, V |
-| Data-subject rights | Access, withdrawal/objection, rectification, erasure, 21-working-day request handling & appeals, automated decisions | ss.13–19 |
+| Data-subject rights | Access, withdrawal/objection, rectification, erasure, one-month request handling & appeals, automated decisions | ss.13–19 |
 | Governance | DPO, processors/joint controllers, breach notification, DPIA, cross-border transfers | ss.20–26 |
 | Regulator | Identity-service licence; working with the Authority (records, directives, inquiries) | ss.17(3), 25, 32–35, 38 |
 | Marketing | Solicited messages (opt-in, free opt-out) | s.27 |
@@ -44,7 +44,7 @@ Claude will read the whole codebase, trace how personal data flows, evaluate all
 
 ### What the report looks like
 
-Below is a real run of the skill on **Kottu Run · Food Delivery Platform**, an example Sri Lankan food-delivery API (Node.js, PostgreSQL, Terraform) with privacy problems that are common in real projects. Claude read all 13 files, traced 6 data flows and scored it **21%: not there yet**. Kottu Run is fictional.
+Below is a real run of the skill on **Kottu Run · Food Delivery Platform**, an example Sri Lankan food-delivery API (Node.js, PostgreSQL, Terraform) with privacy problems that are common in real projects. Claude read all 13 files, traced 6 data flows and gave it a **21% readiness score**. Kottu Run is fictional. The screenshots show the original layout. The linked HTML and fix prompt use the amended criteria.
 
 <p align="center">
   <img src="docs/report-overview.png" alt="PDPA report overview: 21% score, verdict, counts and the top three fixes" width="640">

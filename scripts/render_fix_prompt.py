@@ -13,12 +13,12 @@ PLAIN = {
 "C01":"Does the law apply","C02":"Lawful basis for collecting data","C03":"Valid, provable consent","C04":"Sensitive (special-category) data",
 "C05":"Purpose limitation","C06":"Data minimisation","C07":"Accuracy","C08":"Retention limits","C09":"Security of personal data",
 "C10":"Privacy notice","C11":"Accountability records and programme","C12":"Right of access","C13":"Withdraw consent / object","C14":"Rectification",
-"C15":"Erasure","C16":"Rights-request handling (21 working days)","C17":"Automated decisions","C18":"Data Protection Officer","C19":"Processors and vendors",
+"C15":"Erasure","C16":"Rights-request handling","C17":"Automated decisions","C18":"Data Protection Officer","C19":"Processors and vendors",
 "C20":"Breach readiness","C21":"Impact assessment (DPIA)","C22":"Cross-border transfers","C23":"Marketing messages","C24":"Children's data (under 16)",
 "C25":"Identity-management licence","C26":"Working with the Authority"}
 REF = {"C01":"s.2–3","C02":"s.5, Sch. I","C03":"s.5(c), Sch. III","C04":"s.5(b), Sch. II","C05":"s.6","C06":"s.7","C07":"s.8","C08":"s.9","C09":"s.10",
-"C10":"s.11, Sch. V","C11":"s.12","C12":"s.13","C13":"s.14","C14":"s.15","C15":"s.16","C16":"ss.17, 19","C17":"s.18","C18":"s.20","C19":"ss.21–22",
-"C20":"s.23","C21":"ss.24–25","C22":"s.26","C23":"s.27","C24":"ss.5, 56, Sch. II","C25":"s.34","C26":"ss.17(3), 25, 32, 35"}
+"C10":"s.11, Sch. V","C11":"s.12","C12":"s.13","C13":"s.14","C14":"s.15","C15":"s.16","C16":"ss.17, 19","C17":"s.18","C18":"ss.20, 56","C19":"ss.21–22",
+"C20":"s.23","C21":"ss.24–25","C22":"ss.26, 56","C23":"s.27","C24":"ss.5, 56, Sch. II","C25":"s.34","C26":"ss.17(3), 25, 32, 35"}
 # how to prove the fix worked
 ACCEPT = {
 "C02":["Every personal-data field/flow is mapped to a Schedule I condition in a data inventory file","No field is collected without a documented condition"],
@@ -35,13 +35,13 @@ ACCEPT = {
 "C13":["Withdrawing consent or objecting stops the processing, including in mail lists, analytics and vendors"],
 "C14":["A user can correct inaccurate data; change propagates to copies"],
 "C15":["Deletion removes or irreversibly anonymises data in DB, files, caches, search, analytics and vendors (test with a dummy user)","Backup expiry is documented"],
-"C16":["Requests are logged with a due date of 21 working days, a decision, reasons for any refusal, and appeal information"],
+"C16":["Set the initial due date at one month from receipt for written requests under ss.13–16 and 18", "Record the reason for any extension, notify the requester before the first month ends and cap the total at three months from receipt", "Send the decision in writing, record refusal reasons and provide appeal information", "Handle requests free of charge unless current DPA rules allow a fee"],
 "C17":["Automated decisions with significant effect have a request-human-review path and are disclosed in the privacy notice"],
-"C18":["DPO decision recorded; if required, contact details are published and sent to the Authority"],
+"C18":["Document which statutory DPO triggers apply", "If required, document the appointment and duties of the internal or external DPO, publish their contact details and give them to the Authority"],
 "C19":["Every vendor receiving personal data is listed with a written contract and the minimum data sent"],
 "C20":["A breach runbook names an owner, the steps and the notification route; logs are enough to scope a breach"],
-"C21":["A DPIA exists before the high-risk processing runs and is updated when the technology or process changes"],
-"C22":["Each foreign destination has a recorded s.26 basis (adequacy decision, specified safeguard instrument, or explicit informed consent) and is disclosed in the notice"],
+"C21":["Complete the DPIA with DPO assistance and mitigate identified risks before covered processing, then repeat the assessment when required", "Provide the DPIA and related information on written request and record consultation where s.25(7) applies"],
+"C22":["For each transfer, document compliance with the applicable obligations and the DPA-specified instrument under ss.26(1)–(2), or the applicable s.26(3) circumstance", "Verify the final directive’s application, check prescribed categories for public-authority transfers and disclose cross-border transfers in the privacy notice"],
 "C23":["Marketing goes only to people who opted in, every message identifies the sender and has a free opt-out, and a suppression list is honoured"],
 "C24":["Under-16 users are blocked or handled with parent/guardian consent; no profiling or ads for children"],
 "C25":["The licence requirement is confirmed with the Authority and, if applicable, the licence is held and referenced in the project docs"],
@@ -88,7 +88,7 @@ def build(d):
     o.append(f"# Fix plan for {proj}: PDPA (Sri Lanka) alignment\n")
     o.append(f"_Generated {datetime.date.today().isoformat()} from the audit findings. **Review and edit this file, then tell Claude to run it.** Untick (`[ ]`) any task you do not want, and answer the questions near the end._\n")
     o.append("## 1. Goal\n")
-    o.append(f"Bring **{proj}** into alignment with Sri Lanka's Personal Data Protection Act, No. 9 of 2022 by fixing the {len(crit)} gaps below, without changing what the product does for its users.\n")
+    o.append(f"Improve **{proj}**’s readiness for Sri Lanka's Personal Data Protection Act, No. 9 of 2022 as amended by Act No. 22 of 2025, by addressing the {len(crit)} gaps below, without changing what the product does for its users.\n")
     o.append("## 2. Rules for whoever executes this\n")
     o.append("**The top rule: do not break anything that works today.** A compliance fix that breaks the product is a failure. If you are unsure about the effect of a change, stop and ask. Never guess.\n")
     for r in [
@@ -105,7 +105,8 @@ def build(d):
         "If a task needs a decision only the user or organisation can make (retention periods, vendors, what data may be deleted, DPO, contracts), stop and ask instead of guessing. Blank answers below mean ask, not assume.",
         "After each task show: files changed and why, the test result, how existing behaviour was checked, and how to undo it.",
         "At the end: re-run the audit scanner, update the findings file honestly, regenerate the HTML report, and list what was verified and what was not.",
-        "Section numbers refer to the Act as certified on 19 March 2022. Where the Act leaves detail to rules or regulations (breach timing, DPO/DPIA thresholds, adequate countries, fees), do not invent numbers; leave a clearly marked TODO and ask.",
+        "Section numbers refer to the Act as amended. Confirm current Orders, rules, regulations, directives and guidelines before setting requirements.",
+        "Gazette 2498/16 appoints 1 January 2027 for sections 2 and 3 and Parts I and III. The DPA’s November 2026 implementation update lists Parts II (rights), IV (marketing) and VII (penalties) as awaiting commencement. Verify the applicable Orders as of the audit date and treat gaps under pending provisions as readiness work.",
     ]:
         o.append(f"- {r}")
     o.append("\n### Safety gate: Claude must complete this before the first edit\n")

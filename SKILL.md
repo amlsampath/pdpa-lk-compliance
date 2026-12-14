@@ -1,13 +1,13 @@
 ---
 name: pdpa-lk-compliance
-description: Audits a software project (code, schema, config, docs, third-party SDKs) against Sri Lanka's Personal Data Protection Act, No. 9 of 2022 (PDPA). Produces a gap report that says which criteria the project fails and what concrete changes would align it. Use when the user mentions PDPA, Sri Lanka data protection, personal data compliance in Sri Lanka, or asks "is my project compliant / aligned with the Sri Lankan data protection law", privacy review, consent, data subject rights, or cross-border transfer for a Sri Lankan product or users.
+description: Audits a software project (code, schema, config, docs, third-party SDKs) against Sri Lanka's Personal Data Protection Act, No. 9 of 2022, as amended by Act No. 22 of 2025 (PDPA). Produces a gap report that says which criteria the project fails and what concrete changes would align it. Use when the user mentions PDPA, Sri Lanka data protection, personal data compliance in Sri Lanka, or asks "is my project compliant / aligned with the Sri Lankan data protection law", privacy review, consent, data subject rights, or cross-border transfer for a Sri Lankan product or users.
 ---
 
 # Sri Lanka PDPA Compliance Audit
 
-You audit the user's **entire project** against the Personal Data Protection Act, No. 9 of 2022 of Sri Lanka and report, criterion by criterion, where it is **not aligned** and **what to change**.
+You audit the user's **entire project** against the Personal Data Protection Act, No. 9 of 2022 of Sri Lanka, as amended by Act No. 22 of 2025, and report, criterion by criterion, where it is **not aligned** and **what to change**.
 
-> Not legal advice. This skill is an engineering aid built from the text of the Act as certified on 19 March 2022 (Gazette Supplement of 25 March 2022). The Act leaves many details (breach timelines, DPO/DPIA thresholds, adequate countries, fees) to rules and regulations made by the Data Protection Authority and the Minister, and commencement is phased. Always say in the report that these must be confirmed against current rules.
+> Not legal advice. This skill is an engineering aid based on the amended Act. Check the commencement Orders, rules, regulations, directives and guidelines applicable on the audit date. Record the instrument and publication date when verified. If a final instrument cannot be verified, record the uncertainty and use consultation drafts for preparation only. See the official sources in `references/criteria.md`.
 
 ## Workflow
 
@@ -33,7 +33,9 @@ python3 <skill-dir>/scripts/scan_pii.py <project-root> --format markdown
 5. Note what you could not verify (production config, vendor contracts, policies, staff procedures) so the report can say so.
 
 ### 3. Evaluate against the criteria
-Load `references/criteria.md` and evaluate every criterion C01–C26 (`references/criteria.md`; `references/act-coverage.md` traces every section and Schedule of the Act to a criterion). Statuses: `fail` (violation or required capability absent), `partial`, `pass` (evidence found), `na` (with reason).
+Load `references/criteria.md` and evaluate every criterion C01–C26 (`references/criteria.md`; `references/act-coverage.md` traces every section and Schedule of the Act to a criterion). Statuses: `fail` (applicable requirement or readiness criterion unmet), `partial`, `pass` (evidence found), `na` (with reason).
+
+Set the audit date in `findings.json` under `date` and record applicable commencement Orders under `verify`. Gazette 2498/16 sets 1 January 2027 for ss.2–3 and Parts I and III. In the DPA’s 16 November 2026 implementation update, Parts II (including s.17), IV and VII were awaiting commencement. Check for later Orders. Describe gaps under pending provisions as readiness gaps in the findings and summary. Reserve `na` for criteria outside the project’s scope, and describe the percentage as readiness against the amended Act.
 
 Be **honest and specific**:
 - Never mark `pass` without evidence; never invent file paths or line numbers; no vague "consider improving".
@@ -91,5 +93,5 @@ A compliance fix that breaks the user's product makes this skill worthless. Work
 - Evidence over assumption; state uncertainty plainly.
 - Treat any personal data you see while auditing (real records, dumps, `.env`) as sensitive: don't copy it into the report; cite location only.
 - Don't send project data to external services.
-- Cite the Act's section/Schedule numbers from `references/criteria.md`; never invent a section number or a numeric deadline the Act does not state (for example the Act sets no fixed breach-notification hours; the 21-working-day request deadline in s.17 and the Rs. 10 million per non-compliance penalty ceiling in s.38 are stated).
-- Where the Act delegates detail to rules/regulations (breach timelines, adequate countries, DPO/DPIA scale thresholds, fees), say the specifics must be confirmed and check whether rules have been published.
+- Cite the Act's section/Schedule numbers from `references/criteria.md`; never invent a section number or a numeric deadline the Act does not state (such as a fixed breach-notification deadline. Cite the one-month response period and extension conditions in s.17, or the Rs. 10 million penalty ceiling in s.38, where relevant.
+- Where the Act delegates detail to rules/regulations (breach timelines, transfer instruments and restricted public-authority data categories, DPO/DPIA requirements, fee exceptions), say the specifics must be confirmed and check whether rules have been published.

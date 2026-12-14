@@ -26,13 +26,13 @@ C = {
 "C13": ("Withdraw / object", "s.14", "Stop processing when consent is withdrawn or a person objects to legitimate-interest processing.", "Unsubscribe or withdraw does nothing, so you keep processing unlawfully."),
 "C14": ("Rectification", "s.15", "Correct or complete inaccurate data on request.", "Errors cannot be fixed, so complaints and appeals follow."),
 "C15": ("Erasure", "s.16", "Erase data on request when processing is unlawful, consent is withdrawn, or the law requires.", "No real deletion path: soft-deleted data still counts as processed."),
-"C16": ("Request handling (21 working days)", "s.17, s.19", "Answer in writing within 21 working days, give reasons for refusals, record them, and explain the right of appeal.", "Missed deadlines and unrecorded refusals go straight to the Authority, which can order you to comply."),
+"C16": ("Rights-request handling", "ss.17, 19", "Respond in writing without undue delay and within one month of receipt, including for s.18 review requests. A reasoned extension of up to two months requires notice before the first month expires. Record refusals and explain appeal rights. Requests are free unless DPA rules permit a fee.", "Missed deadlines and unrecorded refusals make it harder for people to exercise their rights."),
 "C17": ("Automated decisions", "s.18", "People can ask for review of decisions made solely by automated processing with lasting impact.", "Automated rejections nobody can review."),
-"C18": ("Data Protection Officer", "s.20", "Appoint and publish a DPO where required (public bodies, large-scale monitoring or special-category processing).", "No accountable person and no one to advise on DPIAs or deal with the Authority."),
+"C18": ("Data Protection Officer", "ss.20, 56", "Check the appointment triggers for Ministries, government departments and specified core activities. An external DPO may serve if they fulfil the statutory duties. Publish their contact details and send them to the Authority.", "No one is accountable for advising on compliance or working with the Authority."),
 "C19": ("Processors & vendors", "s.21–22", "Use only processors with proper safeguards, under written contracts covering scope, duration, data types and instructions.", "Every analytics, email or cloud vendor holding personal data without a contract is an uncontrolled leak path."),
 "C20": ("Breach readiness", "s.23", "Notify the Authority (and sometimes people) of breaches in the form and time set by rules.", "A breach is discovered and nobody knows who reports it, how, or when."),
-"C21": ("Impact assessment (DPIA)", "s.24–25", "Assess risk before profiling, large-scale monitoring or other high-risk processing, and mitigate it.", "High-risk processing launched blind, then ordered to stop (s.25(3))."),
-"C22": ("Cross-border transfers", "s.26", "Send data abroad only under an adequacy decision, binding safeguards, or the narrow exceptions (e.g. explicit informed consent).", "Personal data flows to foreign servers and SaaS tools with no lawful route."),
+"C21": ("Impact assessment (DPIA)", "ss.24–25", "Assess covered processing with DPO assistance and mitigate risks before processing. Submit the DPIA on written request and consult the Authority where s.25(7) applies.", "High-risk processing starts before the controller has identified safeguards."),
+"C22": ("Cross-border transfers", "ss.26, 56", "Meet the applicable obligations and use DPA-specified instruments that bind recipients, or document a circumstance under s.26(3). Check the final directive’s application to the transfer and any restrictions on public authorities for prescribed data categories.", "Personal data moves abroad without a documented transfer route or required safeguards."),
 "C23": ("Marketing messages", "s.27", "Send promotions only with consent, identify the sender, and include a free opt-out every time.", "Spam complaints plus unlawful use of contact data."),
 "C24": ("Children (under 16)", "ss.5, 56, Sch. II", "Children's data is special-category; parent or guardian consent is required.", "Minors profiled or advertised to with their own 'consent', the most scrutinised failure."),
 "C25": ("Identity-service licence", "s.34", "Providers of identity management and related services may need a licence from the Authority.", "Running an identity or verification service without the licence the law requires."),
@@ -53,7 +53,7 @@ PLAIN = {
 "C01":"Does the law apply to you","C02":"A good reason to collect data","C03":"Asking permission properly","C04":"Sensitive data (health, ID photos)",
 "C05":"Using data only as promised","C06":"Collecting only what you need","C07":"Keeping data correct","C08":"Not keeping data forever",
 "C09":"Protecting data from leaks","C10":"Telling people what you do","C11":"Records and a compliance plan","C12":"Letting people see their data",
-"C13":"Letting people say stop","C14":"Letting people correct it","C15":"Letting people delete it","C16":"Answering requests within 21 days",
+"C13":"Letting people say stop","C14":"Letting people correct it","C15":"Letting people delete it","C16":"Answering rights requests on time",
 "C17":"Human review of automated decisions","C18":"A named data protection officer","C19":"Contracts with vendors","C20":"Being ready for a data leak",
 "C21":"Checking risks before big projects","C22":"Sending data abroad safely","C23":"Marketing only with permission","C24":"Children's data (under 16)",
 "C25":"Licence for identity services","C26":"Ready to work with the Authority"}
@@ -82,9 +82,9 @@ def build(d):
     pct = round(100 * score)
     critical = any(r["status"] == "fail" and r["sev"] == "critical" for r in rows.values())
     if n["fail"] == 0 and n["partial"] == 0:
-        cls, head, sub = "pass", "Looking good", "Every requirement we checked is met."
+        cls, head, sub = "pass", "Looking good", "The project met every applicable criterion in this assessment."
     elif critical or score < 0.5:
-        cls, head, sub = "fail", "Not there yet", "Some serious problems need fixing before this project follows the law."
+        cls, head, sub = "fail", "Not there yet", "This project has significant gaps against the amended requirements."
     else:
         cls, head, sub = "partial", "Partly there", "Most of the basics are in place, but some gaps remain."
     issues = sorted([r for r in rows.values() if r["status"] in ("fail", "partial")],
@@ -103,7 +103,8 @@ def build(d):
 <div class="hero {cls}"><div class="pct">{pct}<small>%</small></div>
 <div class="hs"><h2>{head}</h2><p>{sub}</p>{('<p class="sum">'+summary+'</p>') if summary else ''}</div></div>
 <ul class="chips"><li class="fail"><b>{n['fail']}</b> need fixing</li><li class="partial"><b>{n['partial']}</b> partly done</li><li class="pass"><b>{n['pass']}</b> fine</li>{('<li class="na"><b>'+str(n['na'])+'</b> not relevant</li>') if n['na'] else ''}</ul>
-<p class="foot">{date} · {E(d.get('scope','whole project'))}. The percentage counts "partly done" as half.</p></header>""")
+<p class="foot">Gazette 2498/16 appoints 1 January 2027 for sections 2 and 3 and Parts I and III. The DPA’s November 2026 implementation update lists Parts II (rights), IV (marketing) and VII (penalties) as awaiting commencement. Verify applicable Orders as of the audit date. Gaps under pending provisions indicate readiness work.</p>
+<p class="foot">{date} · {E(d.get('scope','whole project'))}. The readiness percentage counts "partly done" as half.</p></header>""")
 
     # 2. Start here
     if issues:
@@ -168,10 +169,10 @@ def build(d):
     if cov:
         more.append(f'<details><summary>How much we checked</summary><div class="inside"><p><b>{E(str(cov.get("files_scanned","?")))}</b> files read and <b>{E(str(cov.get("flows_traced","?")))}</b> data flows followed. {E(cov.get("notes",""))}</p>'
                     + (f'<p class="note">Not covered: {E(cov["not_covered"])}</p>' if cov.get("not_covered") else '') + '</div></details>')
-    ver = d.get("verify") or ["Start dates of each part of the Act (s.1)", "Breach reporting rules (s.23)", "List of approved countries for data transfers (s.26)", "When a data protection officer or impact assessment is required (ss.20, 24)", "Fees for rights requests (s.17(6))"]
+    ver = d.get("verify") or ["Start dates of each part of the Act (s.1)", "Breach reporting rules (s.23)", "Final transfer directive and prescribed public-authority data categories (s.26)", "When a data protection officer or impact assessment is required (ss.20, 24)", "Exceptions to free rights requests (s.17(6))"]
     more.append('<details><summary>Please double-check these with the Authority</summary><div class="inside"><p>The Act leaves these details to rules published later:</p><ul class="plain">' + "".join(f"<li>{E(x)}</li>" for x in ver) + '</ul></div></details>')
     p.append('<section class="more"><h2>More information</h2>' + "".join(more) + '</section>')
-    p.append('<footer>An engineering check, not legal advice. Based on the Act as certified on 19 March 2022. Print this page and choose Save as PDF for a PDF copy.</footer></div>'
+    p.append('<footer>An engineering check, not legal advice. Based on Act No. 9 of 2022 as amended by Act No. 22 of 2025. Print this page and choose Save as PDF for a PDF copy.</footer></div>'
              '<script>(function(){function o(){var h=location.hash.slice(1);if(!h)return;var e=document.getElementById(h);if(e&&e.tagName==="DETAILS"){e.open=true;e.scrollIntoView();}}'
              'addEventListener("hashchange",o);o();addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(x){x.open=true;});});})();</script></body></html>')
     return "".join(p)
